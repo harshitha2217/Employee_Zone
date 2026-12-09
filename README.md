@@ -1,4 +1,4 @@
-﻿# Employee Management System
+# Employee Management System
 
 A simple Streamlit-based Employee Management System with full CRUD operations and a downloadable PDF report.
 
@@ -26,3 +26,5 @@ A simple Streamlit-based Employee Management System with full CRUD operations an
 
 The app stores data in `employee_management.db` in the project folder by default.
 You can override the DB location with the `EMPLOYEE_DB` environment variable.
+
+
