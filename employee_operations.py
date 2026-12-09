@@ -148,13 +148,13 @@ def _normalize(data: dict) -> dict:
         "employee_id": clean_text(data.get("employee_id", "")).upper(),
         "full_name": title_case_name(data.get("full_name", "")),
         "department": clean_text(data.get("department", "")),
-        "designation": clean_text(data.get("designation", "")),
+        "designation": title_case_name(data.get("designation", "")),
         "email": clean_text(data.get("email", "")).lower(),
         "phone": clean_text(data.get("phone", "")),
         "join_date": join_date or None,
         "salary": float(salary_val) if salary_val not in (None, "") else None,
         "status": clean_text(data.get("status", "Active")) or "Active",
-        "address": clean_text(data.get("address", "")),
+        "address": title_case_name(data.get("address", "")),
     }
 
 def add_employee(data: dict) -> tuple[bool, str]:

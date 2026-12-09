@@ -50,7 +50,16 @@ html, body, [class*="css"] {
   box-shadow: var(--shadow);
   margin-bottom: 18px;
 }
-.brand-mark { display: flex; align-items: center; gap: 14px; }
+.brand-mark { display: flex; align-items: center; gap: 12px; }
+.brand-logo {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  border-radius: 8px;
+  display: block;
+  background: transparent;
+}
+.brand-text { display: flex; flex-direction: column; justify-content: center; }
 .brand-icon {
   width: 44px; height: 44px; border-radius: 12px;
   background: #F0FDFA;
@@ -436,134 +445,11 @@ html, body, [class*="css"] {
   border-radius: 3px 3px 0 0;
 }
 
-[data-testid="stDataFrame"] {
-  border: 1px solid #E2E8F0;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #FFFFFF;
-  box-shadow: var(--shadow);
-}
 
-[data-testid="stAlert"] {
-  border-radius: 10px;
-  border: 1px solid #E2E8F0;
-}
 
-details {
-  border: 1px solid #E2E8F0 !important;
-  border-radius: 12px !important;
-  background: #FFFFFF !important;
-  box-shadow: var(--shadow);
-}
-details summary {
-  font-weight: 600 !important;
-  color: #334155 !important;
-}
-
-[data-testid="stForm"] {
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  border-radius: 14px;
-  padding: 24px;
-  box-shadow: var(--shadow);
-}
-
-[data-testid="stCheckbox"] label p { color: #475569 !important; font-size: 14px !important; }
-
-.stMarkdown, .stText, p, label, span { color: #475569; }
-h1, h2, h3, h4 { color: #1E293B !important; }
-
-div[data-baseweb="popover"] { border-radius: 8px !important; }
-li[role="option"] { font-size: 14px !important; color: #334155 !important; }
-li[role="option"][aria-selected="true"] { background: #F0FDFA !important; color: #0F766E !important; }
-
-.page-wrap { padding-top: 0; }
-
-@media (max-width: 900px) {
-  .em-page-header { flex-direction: column; }
-  .em-title { font-size: 28px; }
-  .danger-grid { grid-template-columns: 1fr 1fr; }
-  .nav-date { text-align: left; margin-top: 10px; }
-  .st-key-top-nav { padding: 14px 16px; }
-}
-@media (max-width: 640px) {
-  .danger-grid { grid-template-columns: 1fr; }
-  .em-title { font-size: 24px; }
-  .em-stat-value { font-size: 30px; }
-}
-
-.brand-logo {
-  width: 54px;
-  height: 54px;
-  object-fit: contain;
-  border-radius: 10px;
-  display: block;
-  background: transparent;
-}
-.brand-text { display: flex; flex-direction: column; justify-content: center; }
-@media (max-width: 640px) {
-  .brand-logo { width: 46px; height: 46px; }
-}
-
-.stFormSubmitButton > button,
-.stFormSubmitButton > button:hover,
-.stFormSubmitButton > button:focus,
-.stFormSubmitButton > button:active {
-  background: #0F766E !important;
-  border: 1px solid #0F766E !important;
-  color: #FFFFFF !important;
-  -webkit-text-fill-color: #FFFFFF !important;
-}
-.stFormSubmitButton > button:hover {
-  background: #115E59 !important;
-  border-color: #115E59 !important;
-}
-.stFormSubmitButton > button *,
-.stFormSubmitButton > button p,
-.stFormSubmitButton > button span,
-.stFormSubmitButton > button div {
-  color: #FFFFFF !important;
-  -webkit-text-fill-color: #FFFFFF !important;
-  opacity: 1 !important;
-}
-
-.stButton > button[kind="primary"],
-.stButton > button[data-testid="stBaseButton-primary"],
-.stDownloadButton > button {
-  color: #FFFFFF !important;
-  -webkit-text-fill-color: #FFFFFF !important;
-}
-.stButton > button[kind="primary"] *,
-.stButton > button[data-testid="stBaseButton-primary"] *,
-.stDownloadButton > button * {
-  color: #FFFFFF !important;
-  -webkit-text-fill-color: #FFFFFF !important;
-  opacity: 1 !important;
-}
-
-.st-key-delete_btn .stButton > button:not(:disabled),
-.st-key-delete_btn button:not(:disabled) {
-  background: #DC2626 !important;
-  border-color: #DC2626 !important;
-  color: #FFFFFF !important;
-  -webkit-text-fill-color: #FFFFFF !important;
-}
-.st-key-delete_btn .stButton > button:not(:disabled) *,
-.st-key-delete_btn button:not(:disabled) * {
-  color: #FFFFFF !important;
-  -webkit-text-fill-color: #FFFFFF !important;
-  opacity: 1 !important;
-}
-.st-key-delete_btn .stButton > button:disabled,
-.st-key-delete_btn button:disabled {
-  background: #F1F5F9 !important;
-  border-color: #E2E8F0 !important;
-  color: #94A3B8 !important;
-  -webkit-text-fill-color: #94A3B8 !important;
-}
-.st-key-delete_btn .stButton > button:disabled *,
-.st-key-delete_btn button:disabled * {
-  color: #94A3B8 !important;
-  -webkit-text-fill-color: #94A3B8 !important;
-  opacity: 1 !important;
-}
+[data-testid="stSegmentedControl"] { margin: 2px 0 10px; }
+[data-testid="stSegmentedControl"] [role="radiogroup"] { gap: 6px; background: transparent; border-bottom: 1px solid #E2E8F0; padding-bottom: 0; }
+[data-testid="stSegmentedControl"] button { border: none !important; border-bottom: 3px solid transparent !important; border-radius: 8px 8px 0 0 !important; background: transparent !important; color: #64748B !important; font-weight: 600 !important; font-size: 14px !important; padding: 10px 16px !important; box-shadow: none !important; }
+[data-testid="stSegmentedControl"] button:hover { color: #0F766E !important; background: #F8FFFE !important; }
+[data-testid="stSegmentedControl"] button[aria-checked="true"] { color: #0F766E !important; background: #F0FDFA !important; border-bottom-color: #0F766E !important; }
+[data-testid="stSegmentedControl"] button * { color: inherit !important; -webkit-text-fill-color: inherit !important; }

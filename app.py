@@ -80,6 +80,9 @@ def _nav():
                     active = st.session_state.page == name
                     if st.button(name, key=f"nav_{name}", width='stretch', type="primary" if active else "secondary"):
                         st.session_state.page = name
+                        for k in ["view_dept","view_detail_select","update_dept","update_select","delete_dept","delete_select","report_dept","report_employee_select"]:
+                            if k in st.session_state:
+                                del st.session_state[k]
                         st.rerun()
         with right:
             render_html(
@@ -174,7 +177,7 @@ def _stats(rows):
     total = len(rows)
     active = sum(1 for r in rows if r["status"] == "Active")
     inactive = sum(1 for r in rows if r["status"] == "Inactive")
-    depts = len({r["department"] for r in rows})
+    depts = len(DEPARTMENTS)
     return total, active, inactive, depts
 
 def dashboard_page():
@@ -191,7 +194,7 @@ def dashboard_page():
 
     cards = [
         ("Total employees", str(total), "All records in the system", "teal"),
-        ("Total departments", str(depts), "Departments with records", "slate"),
+        ("Total departments", str(depts), "Total departments in system", "slate"),
         ("Active", str(active), "Currently active employees", "teal"),
         ("Inactive", str(inactive), "No longer active", "rose"),
     ]
@@ -203,35 +206,49 @@ def dashboard_page():
     st.write("")
     left, right = st.columns([1.5, 1], gap="large")
     with left:
-        section_heading("EMPLOYEE RECORDS", "Employee directory snapshot", "A quick view of employee records currently in the system.")
-        recent = rows[:8]
-        if not recent:
+        section_heading("EMPLOYEE RECORDS", "Employee directory snapshot", "Department-wise employee records from the system.")
+        selected_dept = st.selectbox("Department", ["All Departments"] + DEPARTMENTS, key="dashboard_dept_snapshot")
+        filtered_rows = rows if selected_dept == "All Departments" else [r for r in rows if r.get("department") == selected_dept]
+        if not rows:
             empty_state("No employees yet", "Add your first employee from the Employees page to see records here.")
+        elif not filtered_rows:
+            empty_state("No employees in selected department", "Choose a different department.")
         else:
             df = pd.DataFrame([
                 {
-                    "ID": r["employee_id"],
+                    "Employee ID": r["employee_id"],
                     "Name": r["full_name"],
                     "Department": r["department"],
                     "Designation": r["designation"],
                     "Status": r["status"],
                 }
-                for r in recent
+                for r in filtered_rows
             ])
             st.dataframe(df, width='stretch', hide_index=True)
     with right:
         section_heading("DEPARTMENTS", "Department snapshot", "Employee count by department.")
-        if not rows:
-            empty_state("No department data", "Department counts will appear after employees are added.")
-        else:
-            dept_counts = (
-                pd.DataFrame(rows)
-                .groupby("department", as_index=False)
-                .size()
-                .rename(columns={"department": "Department", "size": "Employees"})
-                .sort_values(["Employees", "Department"], ascending=[False, True])
-            )
-            st.dataframe(dept_counts, width='stretch', hide_index=True, height=min(360, 35 * len(dept_counts) + 38))
+        counts = {dept: 0 for dept in DEPARTMENTS}
+        for r in rows:
+            d = r.get("department")
+            if d in counts:
+                counts[d] += 1
+        dept_counts = pd.DataFrame([{"Department": dept, "Employees": counts[dept]} for dept in DEPARTMENTS])
+        st.dataframe(dept_counts, width='stretch', hide_index=True, height=min(460, 35 * len(dept_counts) + 38))
+
+def _clear_employee_inputs() -> None:
+    for key in ["view_dept", "view_detail_select", "update_dept", "update_select", "delete_dept", "delete_select"]:
+        if key in st.session_state:
+            del st.session_state[key]
+    for key in list(st.session_state.keys()):
+        sk = str(key)
+        if sk.startswith("add_") or sk.startswith("upd_"):
+            del st.session_state[key]
+
+
+def _on_emp_tab_change() -> None:
+    _clear_employee_inputs()
+
+
 
 def employees_page():
     page_header(
@@ -243,9 +260,21 @@ def employees_page():
     )
     show_flash()
 
-    tab_view, tab_add, tab_update, tab_delete = st.tabs(["View Employees", "Add Employee", "Update Employee", "Delete Employee"])
+    if "emp_tab" not in st.session_state:
+        st.session_state.emp_tab = "Search Employee"
+    tabs = ["Search Employee", "Add Employee", "Update Employee", "Delete Employee"]
+    selected_tab = st.segmented_control(
+        "Employee actions",
+        tabs,
+        selection_mode="single",
+        label_visibility="collapsed",
+        key="emp_tab",
+        on_change=_on_emp_tab_change,
+    )
+    if not selected_tab:
+        selected_tab = st.session_state.get("emp_tab") or "Search Employee"
 
-    with tab_view:
+    if selected_tab == "Search Employee":
         section_heading("SEARCH EMPLOYEE", "Search employee", "Select department, then select employee by ID or name to view details.")
         all_rows = [dict(r) for r in get_all_employees()]
         if not all_rows:
@@ -275,23 +304,24 @@ def employees_page():
                     rec = dict(rec)
                     _render_employee_details(rec)
 
-    with tab_add:
+    elif selected_tab == "Add Employee":
         section_heading("NEW EMPLOYEE", "Add employee record", "Fill in the details below. Employee ID must be unique within the selected department.")
-        with st.form("add_employee_form", clear_on_submit=False):
-            data = _employee_form(defaults=None, key_prefix="add")
+        st.session_state.setdefault("add_form_ver", 0)
+        form_ver = st.session_state.add_form_ver
+        with st.form(f"add_employee_form_{form_ver}", clear_on_submit=False):
+            data = _employee_form(defaults=None, key_prefix=f"add_{form_ver}")
             submitted = st.form_submit_button("Add Employee", type="primary")
         if submitted:
             ok, msg = add_employee(data)
             if ok:
-                for k in list(st.session_state.keys()):
-                    if k.startswith("add_"):
-                        del st.session_state[k]
+                _clear_employee_inputs()
+                st.session_state.add_form_ver = form_ver + 1
                 flash(msg, "success")
                 st.rerun()
             else:
                 st.error(msg)
 
-    with tab_update:
+    elif selected_tab == "Update Employee":
         section_heading("UPDATE RECORD", "Edit employee details", "Select department, then select employee by ID or name to update.")
         all_rows = [dict(r) for r in get_all_employees()]
         if not all_rows:
@@ -333,12 +363,13 @@ def employees_page():
                     if submitted:
                         ok, msg = update_employee(selected_id, data)
                         if ok:
+                            _clear_employee_inputs()
                             flash(msg, "success")
                             st.rerun()
                         else:
                             st.error(msg)
 
-    with tab_delete:
+    elif selected_tab == "Delete Employee":
         section_heading("REMOVE RECORD", "Delete employee", "Select department, then select employee by ID or name to delete.")
         all_rows = [dict(r) for r in get_all_employees()]
         if not all_rows:
@@ -384,6 +415,7 @@ def employees_page():
                     if st.button("Delete Employee", type="primary", disabled=not confirm, key="delete_btn"):
                         ok, msg = delete_employee(selected_id)
                         if ok:
+                            _clear_employee_inputs()
                             flash(msg, "success")
                             st.rerun()
                         else:
